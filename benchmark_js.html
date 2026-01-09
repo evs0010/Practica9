@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Benchmark - JS Nativo</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: sans-serif;
+            user-select: none;
+        }
+        #zona-juego {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+        h1 { font-size: 80px; margin: 0; }
+        h3 { font-size: 30px; margin-top: 10px; font-weight: normal; }
+        
+        .estado-inicial { background-color: #2b87d1; }
+        .estado-esperando { background-color: #ce2636; }
+        .estado-ahora { background-color: #4bdb6a; }
+    </style>
+</head>
+<body>
+
+    <div id="zona-juego" class="estado-inicial">
+        <div id="caja-mensajes">
+            <h1 id="texto-principal">Human Benchmark - JS Nativo</h1>
+            <h3 id="texto-secundario">Haz click en cualquier lugar para empezar</h3>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let tiempoInicio = 0;
+            let temporizadorId = null;
+            let estadoActual = 'inicial';
+
+            const zonaJuego = document.getElementById('zona-juego');
+            const textoPrincipal = document.getElementById('texto-principal');
+            const textoSecundario = document.getElementById('texto-secundario');
+
+            zonaJuego.addEventListener('mousedown', () => {
+                if (estadoActual === 'inicial' || estadoActual === 'resultado') {
+                    empezarEspera();
+                } 
+                else if (estadoActual === 'esperando') {
+                    falloTemprano();
+                } 
+                else if (estadoActual === 'ahora') {
+                    finalizarJuego();
+                }
+            });
+
+            function empezarEspera() {
+                estadoActual = 'esperando';
+                zonaJuego.className = 'estado-esperando';
+                textoPrincipal.textContent = 'Espera al verde...';
+                textoSecundario.textContent = '';
+
+                const tiempoAleatorio = Math.floor(Math.random() * 3000) + 2000;
+
+                temporizadorId = setTimeout(() => {
+                    pantallaVerde();
+                }, tiempoAleatorio);
+            }
+
+            function pantallaVerde() {
+                estadoActual = 'ahora';
+                zonaJuego.className = 'estado-ahora';
+                textoPrincipal.textContent = '¡CLICK!';
+                textoSecundario.textContent = '';
+                tiempoInicio = Date.now();
+            }
+
+            function finalizarJuego() {
+                const tiempoFinal = Date.now();
+                const tiempoReaccion = tiempoFinal - tiempoInicio;
+                
+                estadoActual = 'resultado';
+                zonaJuego.className = 'estado-inicial';
+                
+                textoPrincipal.textContent = tiempoReaccion + ' ms';
+                textoSecundario.textContent = 'Haz click para intentar de nuevo';
+            }
+
+            function falloTemprano() {
+                clearTimeout(temporizadorId);
+                estadoActual = 'resultado';
+                zonaJuego.className = 'estado-inicial';
+                
+                textoPrincipal.textContent = '¡Muy pronto!';
+                textoSecundario.textContent = 'Haz click para intentar de nuevo';
+            }
+        });
+    </script>
+</body>
+</html>
